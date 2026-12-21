@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Teleport-Punkte – Anleitung</title>
+<style>
+  @page { size: A4; margin: 16mm 16mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; color: #1f2a1f; font-size: 10.5pt; line-height: 1.45; margin: 0; }
+  header { background: #3a6b35; color: #fff; border-radius: 10px; padding: 16px 20px; margin-bottom: 14px; }
+  header h1 { margin: 0 0 4px; font-size: 22pt; letter-spacing: .3px; }
+  header p { margin: 0; font-size: 11pt; opacity: .92; }
+  h2 { font-size: 13pt; color: #3a6b35; margin: 16px 0 6px; display: flex; align-items: center; gap: 8px; }
+  h2 .nr { background: #3a6b35; color: #fff; border-radius: 50%; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-size: 10.5pt; }
+  p { margin: 4px 0 6px; }
+  code, .cmd { font-family: "SF Mono", Menlo, Consolas, monospace; }
+  .cmd { display: inline-block; background: #1f2a1f; color: #b9f27c; border-radius: 6px; padding: 3px 9px; font-size: 10.5pt; margin: 2px 0; }
+  code { background: #edf3e8; border-radius: 4px; padding: 0 4px; font-size: 9.8pt; }
+  .beispiel { margin: 4px 0 4px 0; }
+  .beispiel span.erkl { color: #555; margin-left: 8px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 10pt; }
+  th { text-align: left; background: #edf3e8; color: #3a6b35; padding: 6px 8px; }
+  td { padding: 6px 8px; border-bottom: 1px solid #e2e8dc; vertical-align: middle; }
+  td:first-child { white-space: nowrap; }
+  .zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .box { border: 1.5px solid #cfe0c5; border-radius: 8px; padding: 8px 12px; background: #fafcf8; }
+  .box h3 { margin: 0 0 4px; font-size: 10.5pt; color: #3a6b35; }
+  .tipp { border-left: 4px solid #e0a526; background: #fdf7e8; padding: 7px 12px; border-radius: 0 6px 6px 0; margin: 10px 0; }
+  ul { margin: 4px 0 6px; padding-left: 18px; }
+  li { margin: 2px 0; }
+  .seite2 { break-before: page; }
+  footer { margin-top: 14px; font-size: 8.5pt; color: #777; text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Teleport-Punkte</h1>
+  <p>Orte merken und mit einem Befehl hinspringen</p>
+</header>
+
+<h2><span class="nr">1</span>So gibst du einen Befehl ein</h2>
+<p>Öffne den Chat (PC: Taste <code>T</code> oder <code>/</code> · Handy/Tablet: Chat-Symbol oben am Bildschirm) und tippe den Befehl mit einem Schrägstrich <code>/</code> am Anfang. Während du tippst, schlägt das Spiel die Befehle schon vor.</p>
+
+<h2><span class="nr">2</span>Einen Ort merken</h2>
+<p>Stell dich genau dorthin, wo du später wieder landen willst, und gib ihm einen Namen:</p>
+<div class="beispiel"><span class="cmd">/punkt zuhause</span><span class="erkl">nur für dich sichtbar</span></div>
+<div class="beispiel"><span class="cmd">/punkt diamanten</span><span class="erkl">dein geheimer Fundort</span></div>
+<p>Willst du einen Ort mit allen teilen (Marktplatz, Farm, Basis eines Freundes), häng <code>true</code> an:</p>
+<div class="beispiel"><span class="cmd">/punkt marktplatz true</span><span class="erkl">alle Spieler können hin</span></div>
+<p>Gibt es den Namen schon, wird der Punkt einfach auf deine neue Position verschoben.</p>
+
+<h2><span class="nr">3</span>Hinteleportieren</h2>
+<div class="beispiel"><span class="cmd">/geh zuhause</span></div>
+<p>Diese drei Ziele gibt es immer, ohne dass du sie setzen musst:</p>
+<table>
+  <tr><th>Befehl</th><th>Wohin?</th></tr>
+  <tr><td><span class="cmd">/geh spawn</span></td><td>zum Welt-Spawn</td></tr>
+  <tr><td><span class="cmd">/geh bett</span></td><td>zu deinem Bett (bzw. deinem gesetzten Spawnpunkt)</td></tr>
+  <tr><td><span class="cmd">/geh zurueck</span></td><td>dorthin, wo du vor dem letzten Teleport standest – praktisch, wenn du dich verklickt hast</td></tr>
+</table>
+
+<h2><span class="nr">4</span>Punkte anzeigen und löschen</h2>
+<div class="zwei">
+  <div class="box">
+    <h3>Alle Punkte anzeigen</h3>
+    <span class="cmd">/punkte</span>
+    <p>Zeigt deine eigenen und die öffentlichen Punkte mit Koordinaten und Dimension.</p>
+  </div>
+  <div class="box">
+    <h3>Punkt löschen</h3>
+    <span class="cmd">/loeschen diamanten</span>
+    <p>Öffentliche Punkte kann nur löschen, wer sie gesetzt hat (oder ein Admin).</p>
+  </div>
+</div>
+
+<div class="seite2"></div>
+
+<h2><span class="nr">5</span>Alle Befehle auf einen Blick</h2>
+<table>
+  <tr><th>Befehl</th><th>Was passiert</th></tr>
+  <tr><td><span class="cmd">/punkt &lt;name&gt;</span></td><td>Punkt an deiner Position setzen (privat)</td></tr>
+  <tr><td><span class="cmd">/punkt &lt;name&gt; true</span></td><td>Punkt setzen, den alle nutzen können</td></tr>
+  <tr><td><span class="cmd">/geh &lt;name&gt;</span></td><td>zum Punkt teleportieren</td></tr>
+  <tr><td><span class="cmd">/geh spawn</span> · <span class="cmd">bett</span> · <span class="cmd">zurueck</span></td><td>Spawn · eigenes Bett · letzte Position vor dem Teleport</td></tr>
+  <tr><td><span class="cmd">/punkte</span></td><td>alle Punkte auflisten</td></tr>
+  <tr><td><span class="cmd">/loeschen &lt;name&gt;</span></td><td>Punkt löschen</td></tr>
+</table>
+
+<h2><span class="nr">6</span>Gut zu wissen</h2>
+<ul>
+  <li><b>Namen:</b> ein Wort, nur Buchstaben, Ziffern, <code>_</code> und <code>-</code>, höchstens 24 Zeichen. Groß/klein ist egal, Umlaute werden zu ae/oe/ue (<code>/punkt höhle</code> heißt dann <code>hoehle</code>).</li>
+  <li><b>Gleicher Name privat und öffentlich?</b> Dann gewinnt dein eigener Punkt.</li>
+  <li><b>Nether und End</b> funktionieren auch – der Punkt merkt sich die Dimension und deine Blickrichtung.</li>
+  <li><b>Wie viele?</b> Bis zu 50 eigene Punkte pro Spieler, dazu die öffentlichen für alle.</li>
+  <li><b>Achtung:</b> Prüfe vor dem Setzen, dass der Platz sicher ist – wer einen Punkt in Lava setzt, landet auch in Lava.</li>
+  <li><b>Gesperrt?</b> Operatoren können einzelnen Spielern das Teleportieren sperren. Dann kommt bei <code>/geh</code> die Meldung „Ein Operator hat dir das Teleportieren gesperrt.“ Punkte setzen, anzeigen und löschen geht weiter.</li>
+</ul>
+
+<div class="tipp"><b>Für Operatoren:</b> <code>/sperre &lt;spieler&gt; teleport</code> sperrt das Teleportieren, <code>/entsperre &lt;spieler&gt; teleport</code> gibt es wieder frei (die Befehle kommen mit dem Geldsystem).</div>
+
+<div class="tipp"><b>Klappt <code>/geh</code> mal nicht?</b> Dann geht es immer mit der langen Schreibweise: <code>/tele:geh zuhause</code> bzw. <code>/tele:tp zuhause</code>, ebenso <code>/tele:punkt</code>, <code>/tele:punkte</code>, <code>/tele:loeschen</code>.</div>
+
+<div class="tipp"><b>Und das normale <code>/tp</code>?</b> Das ist der Teleport-Befehl des Spiels und bleibt den Admins vorbehalten. Für dich ist <code>/geh</code> da.</div>
+
+<footer>Teleport-Punkte · Stand Dezember 2026</footer>
+
+</body>
+</html>

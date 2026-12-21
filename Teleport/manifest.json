@@ -1,0 +1,37 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Teleport-Punkte",
+    "description": "Punkte markieren (Zuhause, Freunde, Fundorte …) und mit /geh bzw. /tele:tp hinteleportieren.",
+    "uuid": "269002fd-59ed-42ef-9378-eca2eafb63ed",
+    "version": [
+      1,
+      0,
+      1
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      90
+    ]
+  },
+  "modules": [
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "26fa9615-6baa-4920-995e-846265699d6e",
+      "version": [
+        1,
+        0,
+        0
+      ],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.1.0"
+    }
+  ]
+}

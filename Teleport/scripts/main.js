@@ -6,6 +6,7 @@
 //   /tele:tp <ziel>               dasselbe wie /geh (mit Namensraum, weil /tp dem Spiel gehört)
 //   /punkte                       eigene und öffentliche Punkte auflisten
 //   /loeschen <name>              Punkt löschen
+// Auf Englisch: /setpoint, /go, /points, /delpoint (Sprache in sprache.js, Texte in texte.js).
 // Das normale /tp des Spiels bleibt unverändert (Operatoren teleportieren damit andere Spieler).
 
 import {
@@ -17,19 +18,14 @@ import {
   CustomCommandStatus,
   PlayerPermissionLevel,
 } from "@minecraft/server";
+import { T } from "./texte.js";
 
 const KEY_OEFFENTLICH = "tele:oeffentlich"; // Welt-Property: { name: Punkt }
 const KEY_PRIVAT = "tele:privat"; // Spieler-Property: { name: Punkt }
 const KEY_ZURUECK = "tele:zurueck"; // Spieler-Property: Punkt vor dem letzten Teleport
-const RESERVIERT = ["spawn", "bett", "zurueck"];
+const RESERVIERT = Object.values(T.ziel);
 const MAX_PRIVAT = 50;
 const MAX_OEFFENTLICH = 200;
-
-const DIM_NAMEN = {
-  "minecraft:overworld": "Oberwelt",
-  "minecraft:nether": "Nether",
-  "minecraft:the_end": "End",
-};
 
 // ---------- Speicher ----------
 
@@ -89,7 +85,7 @@ function aktuellePosition(p) {
 }
 
 function beschreibe(pkt) {
-  const dim = DIM_NAMEN[pkt.dim] ?? pkt.dim;
+  const dim = T.dimension[pkt.dim] ?? pkt.dim;
   return `${Math.floor(pkt.x)} ${pkt.y} ${Math.floor(pkt.z)} (${dim})`;
 }
 
@@ -108,7 +104,7 @@ function teleportiere(p, ziel, label) {
     optionen.rotation = { x: ziel.rx, y: ziel.ry };
   }
   p.teleport({ x: ziel.x, y: ziel.y, z: ziel.z }, optionen);
-  p.sendMessage(`§aTeleportiert nach §e${label}§a – ${beschreibe(ziel)}`);
+  p.sendMessage(T.teleportiert(label, beschreibe(ziel)));
 }
 
 // Welt-Spawn: Die Höhe ist oft unbekannt (y = 32767). Dann erst hoch über den Spawn,
@@ -120,11 +116,11 @@ function teleportiereZumSpawn(p) {
   const z = Math.floor(s.z) + 0.5;
 
   if (s.y < 32000) {
-    teleportiere(p, { x, y: s.y, z, dim: ow.id }, "spawn");
+    teleportiere(p, { x, y: s.y, z, dim: ow.id }, T.ziel.spawn);
     return;
   }
 
-  teleportiere(p, { x, y: 200, z, dim: ow.id }, "spawn");
+  teleportiere(p, { x, y: 200, z, dim: ow.id }, T.ziel.spawn);
   p.addEffect("slow_falling", 20 * 15, { showParticles: false });
 
   let versuche = 0;
@@ -152,10 +148,10 @@ function teleportiereZumSpawn(p) {
 function befehlPunkt(p, rohName, oeffentlich) {
   const name = normalisiere(rohName);
   if (!nameGueltig(name)) {
-    return fehler(p, "Ungültiger Name. Erlaubt: Buchstaben, Ziffern, _ und -, max. 24 Zeichen.");
+    return fehler(p, T.nameUngueltig);
   }
   if (RESERVIERT.includes(name)) {
-    return fehler(p, `"${name}" ist reserviert (spawn, bett, zurueck).`);
+    return fehler(p, T.reserviert(name));
   }
 
   const pkt = aktuellePosition(p);
@@ -164,68 +160,68 @@ function befehlPunkt(p, rohName, oeffentlich) {
     const alle = ladeOeffentlich();
     const alt = alle[name];
     if (alt && alt.vonId !== p.id && !istOperator(p)) {
-      return fehler(p, `Den öffentlichen Punkt "${name}" hat ${alt.von} gesetzt – nur er/sie oder ein Operator kann ihn ändern.`);
+      return fehler(p, T.fremdAendern(name, alt.von));
     }
     if (!alt && Object.keys(alle).length >= MAX_OEFFENTLICH) {
-      return fehler(p, `Maximal ${MAX_OEFFENTLICH} öffentliche Punkte.`);
+      return fehler(p, T.maxOeffentlich(MAX_OEFFENTLICH));
     }
     alle[name] = { ...pkt, von: p.name, vonId: p.id };
     speichereOeffentlich(alle);
-    p.sendMessage(`§aÖffentlicher Punkt §e${name}§a ${alt ? "aktualisiert" : "gesetzt"}: ${beschreibe(pkt)}`);
+    p.sendMessage(T.oeffentlichGesetzt(name, !alt, beschreibe(pkt)));
     return;
   }
 
   const eigene = ladePrivat(p);
   const alt = eigene[name];
   if (!alt && Object.keys(eigene).length >= MAX_PRIVAT) {
-    return fehler(p, `Maximal ${MAX_PRIVAT} eigene Punkte. Lösche erst einen mit /loeschen <name>.`);
+    return fehler(p, T.maxPrivat(MAX_PRIVAT));
   }
   eigene[name] = pkt;
   speicherePrivat(p, eigene);
-  p.sendMessage(`§aPunkt §e${name}§a ${alt ? "aktualisiert" : "gesetzt"}: ${beschreibe(pkt)}`);
+  p.sendMessage(T.gesetzt(name, !alt, beschreibe(pkt)));
 }
 
 function befehlGeh(p, rohZiel) {
-  if (p.hasTag("sperre_teleport")) return fehler(p, "Ein Operator hat dir das Teleportieren gesperrt.");
+  if (p.hasTag("sperre_teleport")) return fehler(p, T.gesperrt);
   const ziel = normalisiere(rohZiel);
 
-  if (ziel === "spawn") return teleportiereZumSpawn(p);
+  if (ziel === T.ziel.spawn) return teleportiereZumSpawn(p);
 
-  if (ziel === "bett") {
+  if (ziel === T.ziel.bett) {
     const b = p.getSpawnPoint();
-    if (!b) return fehler(p, "Du hast noch keinen Bett-/Spawnpunkt gesetzt.");
-    return teleportiere(p, { x: b.x + 0.5, y: b.y, z: b.z + 0.5, dim: b.dimension.id }, "bett");
+    if (!b) return fehler(p, T.keinBett);
+    return teleportiere(p, { x: b.x + 0.5, y: b.y, z: b.z + 0.5, dim: b.dimension.id }, T.ziel.bett);
   }
 
-  if (ziel === "zurueck") {
+  if (ziel === T.ziel.zurueck) {
     const z = ladeJson(p, KEY_ZURUECK);
-    if (typeof z.x !== "number") return fehler(p, "Es gibt noch keine Position zum Zurückkehren.");
-    return teleportiere(p, z, "zurueck");
+    if (typeof z.x !== "number") return fehler(p, T.keinZurueck);
+    return teleportiere(p, z, T.ziel.zurueck);
   }
 
   const eigener = ladePrivat(p)[ziel];
   if (eigener) return teleportiere(p, eigener, ziel);
 
   const oeff = ladeOeffentlich()[ziel];
-  if (oeff) return teleportiere(p, oeff, `${ziel} (von ${oeff.von})`);
+  if (oeff) return teleportiere(p, oeff, T.labelVon(ziel, oeff.von));
 
-  fehler(p, `Punkt "${ziel}" nicht gefunden. /punkte zeigt alle Punkte.`);
+  fehler(p, T.zielFehlt(ziel));
 }
 
 function befehlPunkte(p) {
   const eigene = ladePrivat(p);
   const oeff = ladeOeffentlich();
-  const zeilen = ["§6--- Teleport-Punkte ---", "§7Immer: spawn, bett, zurueck"];
+  const zeilen = [T.listeKopf, T.listeImmer];
 
   const eNamen = Object.keys(eigene).sort();
-  zeilen.push(`§bEigene (${eNamen.length}):`);
-  if (eNamen.length === 0) zeilen.push("§7  keine – setzen mit /punkt <name>");
+  zeilen.push(T.listeEigene(eNamen.length));
+  if (eNamen.length === 0) zeilen.push(T.listeKeineEigenen);
   for (const n of eNamen) zeilen.push(`§e  ${n}§f  ${beschreibe(eigene[n])}`);
 
   const oNamen = Object.keys(oeff).sort();
-  zeilen.push(`§bÖffentlich (${oNamen.length}):`);
-  if (oNamen.length === 0) zeilen.push("§7  keine – setzen mit /punkt <name> true");
-  for (const n of oNamen) zeilen.push(`§e  ${n}§f  ${beschreibe(oeff[n])} §7von ${oeff[n].von}`);
+  zeilen.push(T.listeOeffentlich(oNamen.length));
+  if (oNamen.length === 0) zeilen.push(T.listeKeineOeffentlichen);
+  for (const n of oNamen) zeilen.push(`§e  ${n}§f  ${beschreibe(oeff[n])} ${T.listeVon(oeff[n].von)}`);
 
   p.sendMessage(zeilen.join("\n"));
 }
@@ -237,21 +233,21 @@ function befehlLoeschen(p, rohName) {
   if (eigene[name]) {
     delete eigene[name];
     speicherePrivat(p, eigene);
-    return p.sendMessage(`§aPunkt §e${name}§a gelöscht.`);
+    return p.sendMessage(T.geloescht(name));
   }
 
   const oeff = ladeOeffentlich();
   const pkt = oeff[name];
   if (pkt) {
     if (pkt.vonId !== p.id && !istOperator(p)) {
-      return fehler(p, `Den öffentlichen Punkt "${name}" hat ${pkt.von} gesetzt – nur er/sie oder ein Operator kann ihn löschen.`);
+      return fehler(p, T.fremdLoeschen(name, pkt.von));
     }
     delete oeff[name];
     speichereOeffentlich(oeff);
-    return p.sendMessage(`§aÖffentlicher Punkt §e${name}§a gelöscht.`);
+    return p.sendMessage(T.oeffentlichGeloescht(name));
   }
 
-  fehler(p, `Punkt "${name}" nicht gefunden.`);
+  fehler(p, T.fehlt(name));
 }
 
 // ---------- Registrierung ----------
@@ -262,13 +258,13 @@ function alsSpieler(aktion) {
   return (origin, ...args) => {
     const p = origin.sourceEntity;
     if (!(p instanceof Player)) {
-      return { status: CustomCommandStatus.Failure, message: "Dieser Befehl ist nur für Spieler." };
+      return { status: CustomCommandStatus.Failure, message: T.nurSpieler };
     }
     system.run(() => {
       try {
         aktion(p, ...args);
       } catch (e) {
-        fehler(p, `Fehler: ${e}`);
+        fehler(p, T.fehler(e));
       }
     });
     return { status: CustomCommandStatus.Success };
@@ -277,37 +273,37 @@ function alsSpieler(aktion) {
 
 system.beforeEvents.startup.subscribe(({ customCommandRegistry: reg }) => {
   const basis = { permissionLevel: CommandPermissionLevel.Any, cheatsRequired: false };
-  const zielParam = [{ name: "ziel", type: CustomCommandParamType.String }];
-  const nameParam = [{ name: "name", type: CustomCommandParamType.String }];
+  const zielParam = [{ name: T.param.ziel, type: CustomCommandParamType.String }];
+  const nameParam = [{ name: T.param.name, type: CustomCommandParamType.String }];
 
   reg.registerCommand(
     {
       ...basis,
-      name: "tele:punkt",
-      description: "Punkt an deiner Position setzen (true = für alle sichtbar)",
+      name: `tele:${T.befehl.punkt}`,
+      description: T.hilfePunkt,
       mandatoryParameters: nameParam,
-      optionalParameters: [{ name: "oeffentlich", type: CustomCommandParamType.Boolean }],
+      optionalParameters: [{ name: T.param.oeffentlich, type: CustomCommandParamType.Boolean }],
     },
     alsSpieler((p, name, oeffentlich) => befehlPunkt(p, name, oeffentlich === true))
   );
 
   const geh = alsSpieler((p, ziel) => befehlGeh(p, ziel));
   reg.registerCommand(
-    { ...basis, name: "tele:tp", description: "Teleport zu Punkt, spawn, bett oder zurueck", mandatoryParameters: zielParam },
+    { ...basis, name: "tele:tp", description: T.hilfeGeh, mandatoryParameters: zielParam },
     geh
   );
   reg.registerCommand(
-    { ...basis, name: "tele:geh", description: "Teleport zu Punkt, spawn, bett oder zurueck", mandatoryParameters: zielParam },
+    { ...basis, name: `tele:${T.befehl.geh}`, description: T.hilfeGeh, mandatoryParameters: zielParam },
     geh
   );
 
   reg.registerCommand(
-    { ...basis, name: "tele:punkte", description: "Alle Teleport-Punkte auflisten" },
+    { ...basis, name: `tele:${T.befehl.punkte}`, description: T.hilfePunkte },
     alsSpieler((p) => befehlPunkte(p))
   );
 
   reg.registerCommand(
-    { ...basis, name: "tele:loeschen", description: "Teleport-Punkt löschen", mandatoryParameters: nameParam },
+    { ...basis, name: `tele:${T.befehl.loeschen}`, description: T.hilfeLoeschen, mandatoryParameters: nameParam },
     alsSpieler((p, name) => befehlLoeschen(p, name))
   );
 });

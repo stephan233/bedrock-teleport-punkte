@@ -1,7 +1,9 @@
 # Teleport-Punkte für Minecraft Bedrock
 
 Behavior Pack, mit dem sich Spieler Orte merken und per Befehl dorthin springen.
-**Keine Experimente und keine Cheats nötig.** Ab Minecraft Bedrock 1.21.90. Alle Texte im Spiel sind auf Deutsch.
+**Keine Experimente und keine Cheats nötig.** Ab Minecraft Bedrock 1.21.90. Es gibt eine deutsche und eine englische Fassung.
+
+**English:** Save places and teleport to them with `/setpoint`, `/go`, `/points` and `/delpoint`. Use the file `Teleport-Points.mcpack`, see the [English description](curseforge/beschreibung.md).
 
 <!-- Screenshots folgen -->
 
@@ -20,6 +22,9 @@ Behavior Pack, mit dem sich Spieler Orte merken und per Befehl dorthin springen.
 - Namen: Buchstaben, Ziffern, `_` und `-`, höchstens 24 Zeichen. Umlaute werden zu ae/oe/ue.
 - Bis zu 50 eigene Punkte pro Spieler und 200 öffentliche. Nether und End funktionieren auch.
 
+Auf Englisch heißen die Befehle `/setpoint`, `/go` (`spawn`, `bed`, `back`), `/points` und `/delpoint`. Beide Fassungen haben dieselbe Pack-ID: immer nur eine installieren,
+gespeicherte Punkte bleiben beim Wechsel erhalten. Auf einem Server reicht es, `SPRACHE` in `Teleport/scripts/sprache.js` auf `"en"` zu stellen.
+
 Zum Weitergeben an Mitspieler: [Anleitung-Teleport-Punkte.pdf](Anleitung-Teleport-Punkte.pdf).
 
 ## Installation
@@ -34,7 +39,7 @@ unter „Verhaltenspakete“ aktivieren.
 1. Den Ordner `Teleport` nach `behavior_packs/Teleport-Punkte/` kopieren.
 2. In `worlds/<Weltname>/world_behavior_packs.json` eintragen (vorhandene Einträge behalten):
    ```json
-   [ { "pack_id": "269002fd-59ed-42ef-9378-eca2eafb63ed", "version": [1, 0, 1] } ]
+   [ { "pack_id": "269002fd-59ed-42ef-9378-eca2eafb63ed", "version": [1, 1, 0] } ]
    ```
 3. Server neu starten.
 
@@ -45,7 +50,7 @@ Spieler mit dem Tag `sperre_teleport` können `/geh` nicht benutzen. Am einfachs
 
 ## Selbst bauen
 
-`./bauen.sh` erzeugt das Paket in `dist/` und die Anleitung als PDF (macOS mit Google Chrome).
+`./bauen.sh` erzeugt beide Pakete in `dist/` und die Anleitung als PDF (macOS mit Google Chrome).
 Bei Änderungen die `version` in `Teleport/manifest.json` und in `world_behavior_packs.json` hochzählen.
 
 ## Lizenz
